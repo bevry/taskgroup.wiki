@@ -1,8 +1,4 @@
-```
-title: "Introduction Guide & Usage Examples"
-```
-
-[TaskGroup](https://github.com/bevry/taskgroup) provides two classes, `Task` and `TaskGroup`
+TaskGroup provides two classes, `Task` and `TaskGroup`
 
 
 ### Tasks
@@ -75,7 +71,7 @@ We simply create a `TaskGroup` and add our Tasks to it!
 var TaskGroup = require('taskgroup').TaskGroup
 
 // Create our serial task group
-var tasks = new TaskGroup()
+var tasks = new TaskGroup({storeResult: true})
 
 // Add an asynchronous task to it
 tasks.addTask(function (complete) {
@@ -90,8 +86,8 @@ tasks.addTask(function () {
 })
 
 // Add our completion callback for once the tasks have completed
-tasks.done(function (err, result) {
-	console.log([err, result])
+tasks.done(function (err, results) {
+	console.log([err, results])
 	/* [null, [
 		[null, "an asychronous result"],
 		[null, "a sychronous result"]
@@ -101,6 +97,8 @@ tasks.done(function (err, result) {
 // Execute the task group
 tasks.run()
 ```
+
+> The `storeResult` configuration property is new to TaskGroup v5. By default, TaskGroup v5 does not store results, whereas TaskGroup v4 did. Without `storeResult: true` the `results` parameter on the `done` completion callback would be undefined. In the examples here we wish to store the results such that the order execution becomes obvious, normally you may or may not want to use `storeResult`.
 
 Now by default, the TaskGroup will execute serially. This means that each task will execute one by one, waiting for the previous task to complete before moving on to the next task. This can also be considered having a concurrency of `1`. This is called _serial_ execution.
 
@@ -112,7 +110,7 @@ We can customise the concurrency of the task group by passing it over as a confi
 var TaskGroup = require('taskgroup').TaskGroup
 
 // Create our parallel task group
-var tasks = new TaskGroup({concurrency: 0})
+var tasks = new TaskGroup({storeResult: true, concurrency: 0})
 
 // Add an asynchronous task to it
 tasks.addTask(function (complete) {
@@ -127,8 +125,8 @@ tasks.addTask(function () {
 })
 
 // Add our completion callback for once the tasks have completed
-tasks.done(function (err, result) {
-	console.log([err, result])
+tasks.done(function (err, results) {
+	console.log([err, results])
 	/* [null, [
 		[null, "a sychronous result"],
 		[null, "an asychronous result"]
@@ -139,7 +137,7 @@ tasks.done(function (err, result) {
 tasks.run()
 ```
 
-Notice how the groups results are now in a different order. This occured because with parallel execution, we didn't have to wait for the asynchronous function to complete it's 5 second delay before executing and completing the second function (the synchronous one).
+Notice how the groups results are now in a different order. This occured because with parallel execution, we didn't have to wait for the asynchronous function to complete its 5 second delay before executing and completing the second function (the synchronous one).
 
 You can mix and match as many functions as you want with TaskGroups.
 
@@ -156,7 +154,7 @@ Such a use case would look like so:
 var TaskGroup = require('taskgroup').TaskGroup
 
 // Create our serial task group
-var tasks = new TaskGroup()
+var tasks = new TaskGroup({storeResult: true})
 
 // Add the first serial task
 tasks.addTask(function () {
@@ -187,8 +185,8 @@ tasks.addTask(function () {
 })
 
 // Add our completion callback for once the tasks have completed
-tasks.done(function (err, result) {
-	console.log([err, result])
+tasks.done(function (err, results) {
+	console.log([err, results])
 	/* [null, [
 		[null, "first serial task"],
 		[null, [
@@ -214,7 +212,7 @@ When an error is detected, the remaining tasks in a TaskGroup will be cleared, a
 var TaskGroup = require('taskgroup').TaskGroup
 
 // Create our serial task group
-var tasks = new TaskGroup()
+var tasks = new TaskGroup({storeResult: true})
 
 // Add an asynchronous task to the TaskGroup
 tasks.addTask(function (complete) {
@@ -229,8 +227,8 @@ tasks.addTask(function () {
 })
 
 // Add our completion callback for once the tasks have completed
-tasks.done(function (err, result) {
-	console.log([err, result])
+tasks.done(function (err, results) {
+	console.log([err, results])
 	/* [Error("the first task failed"), [
 		[Error("the first task failed")]
 	]] */
@@ -246,7 +244,7 @@ Which comes in very handy when dealing with asynchronous parallel code:
 var TaskGroup = require('taskgroup').TaskGroup
 
 // Create our parallel task group
-var tasks = new TaskGroup({concurrency: 0})
+var tasks = new TaskGroup({soreResult: true, concurrency: 0})
 
 // Add an asynchronous task to the TaskGroup
 tasks.addTask(function () {
@@ -263,8 +261,8 @@ tasks.addTask(function () {
 })
 
 // Add our completion callback for once the tasks have completed
-tasks.done(function (err, result) {
-	console.log([err, result])
+tasks.done(function (err, results) {
+	console.log([err, results])
 	/* [Error("the second task failed"), [
 		[Error("the second task failed")],
 		[Error("the first task failed")]
@@ -289,9 +287,9 @@ A common mistake for people coming from the complex land of promises, is that th
 task.run()
 
 // Add our completion callback for once the task has completed
-task.done(function (err, result) {
+task.done(function (err, results) {
 	// Do something now that the task has completed ...
-	console.log([err, result])
+	console.log([err, results])
 	/* [null, "a sychronous result"] */
 })
 ```
