@@ -1,4 +1,4 @@
-Here are some comparisons with other popular flow solutions
+Here are some comparisons between TaskGroup and other popular flow solutions
 
 ### [Async.js](https://github.com/caolan/async)
 
