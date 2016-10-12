@@ -206,7 +206,7 @@ tasks.run()
 
 Safely handling errors is an important thing to do. TaskGroup makes this easy by safely catching any errors that your task may throw, isolating the destruction to the task alone, and providing to the task or taskgroup's completion callback.
 
-When an error is detected, the remaining tasks in a TaskGroup will be cleared, and the TaskGroup's completion callback with the error will be fired.
+When an error is detected, the remaining tasks in a TaskGroup will be cleared, and the TaskGroup's completion callback with the error will be fired. If you wish to not abort on error, you can set `abortOnError: false`. [More configuration options.](http://rawgit.com/bevry/taskgroup/master/docs/#TaskGroup#setConfig)
 
 ``` javascript
 var TaskGroup = require('taskgroup').TaskGroup
