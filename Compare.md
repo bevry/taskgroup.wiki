@@ -18,6 +18,22 @@ async.series([
 	}
 ], next)
 
+// TaskGroup via API, using config
+TaskGroup.create({next, tasks: [
+  function () {},
+  function (callback) {
+	callback()
+  }
+]}).run()
+
+// TaskGroup via API, using chaining
+TaskGroup.create().done(next).addTasks(
+  function () {},
+  function (callback) {
+	callback()
+  }
+).run()
+
 // TaskGroup via API
 var tasks = TaskGroup.create().done(next)
 tasks.addTask(function () {})
@@ -38,11 +54,27 @@ async.parallel([
 	}
 ], next)
 
+// TaskGroup via API, using config
+TaskGroup.create({concurrency: 0, next, tasks: [
+  function () {},
+  function (callback) {
+	callback()
+  }
+]}).run()
+
+// TaskGroup via API, using chaining
+TaskGroup.create({concurrency: 0}).done(next).addTasks(
+  function () {},
+  function (callback) {
+	callback()
+  }
+).run()
+
 // TaskGroup via API
 var tasks = TaskGroup.create({concurrency: 0}).done(next)
 tasks.addTask(function () {})
 tasks.addTask(function (callback) {
-	callback ()
+	callback()
 })
 tasks.run()
 
@@ -53,6 +85,17 @@ tasks.run()
 // Async
 async.map(['file1','file2','file3'], fs.stat, next)
 
+// TaskGroup via API, using config
+TaskGroup.create({
+  done,
+  tasks: ['file1', 'file2', 'file3'].map((file) => (complete) => fs.stat(file, complete))
+}).run()
+
+// TaskGroup via API, using chaining
+TaskGroup.create().done(next).addTasks(
+	['file1', 'file2', 'file3'].map((file) => (complete) => fs.stat(file, complete))
+).run()
+
 // TaskGroup via API
 var tasks = TaskGroup.create().done(next)
 ['file1', 'file2', 'file3'].forEach(function (file) {
@@ -61,11 +104,6 @@ var tasks = TaskGroup.create().done(next)
 	})
 });
 tasks.run()
-
-// TaskGroup via API (same as before, but more concise)
-TaskGroup.create().done(next).addTasks(
-	['file1', 'file2', 'file3'].map((file) => (complete) => fs.stat(file, complete))
-).run()
 ```
 
 Another big advantage of TaskGroup over async.js is TaskGroup's ability to add tasks to the group once execution has already started - this is a common use case when creating an application that must perform its actions serially, so using TaskGroup you can create a serial TaskGroup for the application, run it right away, then add the actions to the group as tasks.
