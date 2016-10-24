@@ -1,6 +1,6 @@
 Here are some comparisons between TaskGroup and other popular flow solutions
 
-Promises
+## Promises
 
 Promises execute immediately, support result chaining, fail to catch/isolate uncaught async errors within the promise, and loses/silences errors that were not handled.
 
