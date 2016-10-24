@@ -86,10 +86,8 @@ tasks.run()
 async.map(['file1','file2','file3'], fs.stat, next)
 
 // TaskGroup via API, using config
-TaskGroup.create({
-  done,
-  tasks: ['file1', 'file2', 'file3'].map((file) => (complete) => fs.stat(file, complete))
-}).run()
+const tasks = ['file1', 'file2', 'file3'].map((file) => (complete) => fs.stat(file, complete))
+TaskGroup.create({done, tasks}).run()
 
 // TaskGroup via API, using chaining
 TaskGroup.create().done(next).addTasks(
