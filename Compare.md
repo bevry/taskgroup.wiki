@@ -100,7 +100,7 @@ var tasks = TaskGroup.create().done(next)
 	tasks.addTask(function (complete) {
 		fs.stat(file, complete)
 	})
-});
+})
 tasks.run()
 ```
 
