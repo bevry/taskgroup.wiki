@@ -58,9 +58,114 @@ readdirWithStatsTaskGroup(process.cwd(), function (err, result) {
   if ( err )  return console.error(err)
   console.log(result)
 })
+
+// Using taskgroup, with some cleaning
+const {TaskGroup, Task} = require('taskgroup')
+function readdirWithStatsTaskGroup (path, next) {
+  const result = {}
+  TaskGroup.create({
+    concurrency: 0,
+    name: `fetch files with stats for ${path}`,
+    next: function (err) {
+    	if ( err )  return next(err)
+    	next(null, result)
+    },
+    tasks: files.map(function (file) {
+      return Task.create(`fetch stat for ${file}`, function (complete) {
+        stat(join(path, file), function (err, stat) {
+          if ( err )  return complete(err)
+          result[file] = stat
+          complete()
+        })
+      })
+    })
+  }).run()
+}
+readdirWithStatsTaskGroup(process.cwd(), function (err, result) {
+  if ( err )  return console.error(err)
+  console.log(result)
+})
 ```
 
-It is worth noting the use of the optional names for the Task and TaskGroups which makes debugging a breeze as when errors occur the names are included in the traces. The testing library [Joe](https://github.com/bevry/joe) that is built on TaskGroup uses this ability to name suites (TaskGroups) and tests (Tasks) as well as to identify which tests and tasks have failed, succeeded, or remain incomplete. It is also worth noting that reading 10,000 files at once would have signficant immediate stress on the machine and may overwhelm the resources and error, crash or lock up less powerful machines. This can easily be catered for in TaskGroup by changing the concurrency from the parallel `0` value to a more reasonable value like `100`.
+It is worth noting the use of the optional names for the Task and TaskGroups which makes debugging a breeze as when errors occur the names are included in the traces. The testing library [Joe](https://github.com/bevry/joe) that is built on TaskGroup uses this ability to name suites (TaskGroups) and tests (Tasks) as well as to identify which tests and tasks have failed, succeeded, or remain incomplete. It is also worth noting that reading 10,000 files at once would have signficant immediate stress on the machine and may overwhelm the resources and error, crash or lock up less powerful machines. This can easily be catered for in TaskGroup by changing the concurrency from the parallel `0` value to a more reasonable value like `100`. To do such concurrency limiting by hand with Promises is incredibly difficult, heck, even doing serial execution (concurrency of 1) requires `Array.prototype.reduce` trickery:
+
+``` javascript
+// Using promises serially
+function readdirWithStatsPromise (path) {
+  const result = {}
+  return new Promise(function (resolve, reject) {
+    readdir(path, function (err, files) {
+      if ( err )  return reject(err)
+      files.reduce((file) => new Promise(function (resolve, reject) {
+        stat(join(path, file), function (err, stat) {
+          if ( err )  return reject(err)
+          result[file] = stat
+          resolve()
+        })
+      }), Primise.resolve()).then(() => result).catch(reject)
+    })
+  })
+}
+readdirWithStatsPromise(process.cwd()).then(console.log).catch(console.error)
+
+// Using promises serially, with some cleaning
+function readdirWithStatsPromise (path) {
+  const result = {}
+  return new Promise(function (resolve, reject) {
+    readdir(path, function (err, files) {
+      if ( err )  return reject(err)
+      resolve(files)
+    })
+  }).then((files) => {
+    return files.reduce(function (file) {
+      return new Promise(function (resolve, reject) {
+        stat(join(path, file), function (err, stat) {
+          if ( err )  return reject(err)
+          result[file] = stat
+          resolve()
+        })
+      })
+    }, Promise.resolve())
+  })
+}
+readdirWithStatsPromise(process.cwd()).then(console.log).catch(console.error)
+
+
+// Using promises serially, with complete cleaning
+function readdirPromise (path) {
+  return new Promise(function (resolve, reject) {
+    readdir(path, function (err, files) {
+      if ( err )  return reject(err)
+      resolve(files)
+    })
+  })
+}
+function statPromise (path) {
+  return new Promise(function (resolve, reject) {
+    stat(join(path, file), function (err, stat) {
+      if ( err )  return reject(err)
+      result[file] = stat
+      resolve()
+    })
+  })
+}
+function statDirectoryPromise (path) {
+  const result = {}
+  return files.reduce(function (file) {
+    return statPromise(join(path, file)).then(function (stat) {
+      result[file] = stat
+      return result
+    })
+  }, Promise.resolve(result))
+}
+function readdirWithStatsPromise (path) {
+  return readdirPromise(path).then(statDirectoryPromise(path))
+}
+readdirWithStatsPromise(process.cwd()).then(console.log).catch(console.error)
+
+```
+
+That was a significant rewrite and cleaning just to change the concurrency of the execution from parallel to serial. And even after all that cleaning, specifying an exact intermediate concurrency like 100, remains incomprehensible to do by hand without extra trickery. Plus, we still lose all the benefits outlined earlier that TaskGroup provides us, such as easier debugging, uniquely named tasks and groups of tasks, easy and specific concurrency, catching asynchronous errors, etc. If you want to get stuff done without needing trickery, TaskGroup is the best you'll find.
 
 For a more detailed discussion about interop between the two, see [this discussion](https://github.com/bevry/taskgroup/issues/25). For a result chaining solution based on TaskGroup, see [Chainy.js](https://github.com/chainjs).
 
