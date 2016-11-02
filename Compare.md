@@ -165,7 +165,7 @@ readdirWithStatsPromise(process.cwd()).then(console.log).catch(console.error)
 
 ```
 
-That was a significant rewrite and cleaning just to change the concurrency of the execution from parallel to serial. And even after all that cleaning, specifying an exact intermediate concurrency like 100, remains incomprehensible to do by hand without extra trickery. Plus, we still lose all the benefits outlined earlier that TaskGroup provides us, such as easier debugging, uniquely named tasks and groups of tasks, easy and specific concurrency, catching asynchronous errors, etc. If you want to get stuff done without needing trickery, TaskGroup is the best you'll find.
+That was some significant changes over several iterations of cleaning from our initial approach just to change the concurrency from parallel to serial. And even after all that cleaning, specifying an exact intermediate concurrency like 100, remains incomprehensible to do by hand without extra trickery. Plus, we still lose all the benefits outlined earlier that TaskGroup provides us, such as easier debugging, uniquely named tasks and groups of tasks, easy and specific concurrency, catching asynchronous errors, etc. If you want to get stuff done without needing trickery, TaskGroup is the best you'll find.
 
 For a more detailed discussion about interop between the two, see [this discussion](https://github.com/bevry/taskgroup/issues/25). For a result chaining solution based on TaskGroup, see [Chainy.js](https://github.com/chainjs).
 
