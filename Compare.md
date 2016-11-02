@@ -1,4 +1,7 @@
-Here are some comparisons between TaskGroup and other popular flow solutions
+Here are some comparisons between TaskGroup and other popular flow solutions.
+
+- [Promises](#promises)
+- [Async.js](#asyncjs)
 
 ## Promises
 
