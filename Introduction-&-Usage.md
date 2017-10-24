@@ -247,14 +247,14 @@ var TaskGroup = require('taskgroup').TaskGroup
 var tasks = new TaskGroup({soreResult: true, concurrency: 0})
 
 // Add an asynchronous task to the TaskGroup
-tasks.addTask(function () {
+tasks.addTask(function (complete) {
 	setTimeout(function () {
 		return complete("the first task failed")
 	}, 5000)  // execute the timeout after 5 seconds
 })
 
 // Add an asynchronous task to the TaskGroup
-tasks.addTask(function () {
+tasks.addTask(function (complete) {
 	setTimeout(function () {
 		return complete("the second task failed")
 	}, 1000)  // execute the timeout after 1 seconds
